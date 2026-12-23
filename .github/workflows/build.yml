@@ -1,0 +1,45 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test ./...
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build
+        run: |
+          V="-s -w -X main.version=${GITHUB_REF_NAME#v}"
+          mkdir -p dist/boardlog
+          GOOS=windows go build -trimpath -ldflags="$V" -o dist/boardlog/boardlog-cli.exe .
+          GOOS=windows go build -trimpath -ldflags="$V -H=windowsgui" -o dist/boardlog/boardlog.exe .
+          cp README.md LICENSE dist/boardlog/
+          (cd dist && zip -r boardlog-windows.zip boardlog)
+          go build -trimpath -ldflags="$V" -o dist/boardlog-linux .
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" dist/boardlog-windows.zip dist/boardlog-linux --clobber
