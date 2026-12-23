@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>boardlog</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="who"><b id="board">boardlog</b><span id="state"></span></div>
+  <div class="acts">
+    <button id="free"></button>
+    <button id="new" data-t="new"></button>
+    <button id="settings" data-t="settings" aria-expanded="false"></button>
+    <button id="lang"></button>
+  </div>
+</header>
+<form id="panel" hidden>
+  <label><span data-t="port"></span><select id="port"></select></label>
+  <label><span data-t="speed"></span><select id="baud"></select></label>
+  <button class="go" data-t="connect"></button>
+  <button type="button" id="demo" data-t="demo"></button>
+</form>
+<p id="oops" role="alert" hidden></p>
+<main id="main">
+  <section class="charts">
+    <div class="tools">
+      <label><span data-t="showing"></span><select id="shown"></select></label>
+      <label class="cmp"><span data-t="against"></span><select id="other"></select></label>
+      <label class="name"><input id="label" maxlength="60" autocomplete="off"></label>
+      <a id="csv" class="btn" data-t="csv" download></a>
+    </div>
+    <div id="events"></div>
+    <div id="lanes"></div>
+    <div class="spans" role="group" aria-label="Time">
+      <button data-span="10"></button><button data-span="30"></button><button data-span="120"></button><button data-span="600"></button><button data-span="0" data-t="all"></button>
+      <button id="follow" data-t="follow"></button>
+      <span id="hint" data-t="hint"></span>
+    </div>
+  </section>
+  <section class="text">
+    <div class="find"><input id="find" type="search" autocomplete="off"><span id="count"></span></div>
+    <div id="log" tabindex="0" role="log"></div>
+    <form id="send"><input id="cmd" autocomplete="off"><button data-t="send"></button></form>
+  </section>
+</main>
+<section id="empty" hidden>
+  <svg viewBox="0 0 320 120" aria-hidden="true"><path d="M0 74h70l8-6 8 14 9-50 11 66 10-32 8 8h50l7-9 8 16 9-36 9 40 7-11h106" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+  <h1 id="emptyTitle"></h1><p id="emptyText"></p>
+  <button class="go" id="demo2" data-t="demo"></button>
+</section>
+<script type="module" src="app.js"></script>
+</body>
+</html>
